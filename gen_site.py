@@ -19,8 +19,8 @@ html = r'''<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>誕生日占い｜生まれた「日」と「月」でわかる、あなたの妖怪タイプ</title>
-<meta name="description" content="生まれた日が性格の核＝妖怪、生まれた月がその色づけ＝修飾語。複数の誕生日占いの傾向を集計して作った、372通りの独自占い。月と日を入れるだけ。">
+<title>妖怪占い｜あなたは一体、何の妖怪？</title>
+<meta name="description" content="生まれた月と日を入れるだけ、372通りの妖怪タイプからあなたの正体が出ます。あなたは一体、何の妖怪？">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; color: #efeafd; line-height: 1.7; min-height: 100vh;
@@ -66,9 +66,9 @@ html = r'''<!DOCTYPE html>
 <div class="wrap">
   <header>
     <div class="moon"><svg width="44" height="44" viewBox="0 0 24 24" fill="none"><path d="M20.6 14.5A8.8 8.8 0 1 1 9.5 3.4a7.2 7.2 0 1 0 11.1 11.1Z" fill="#d9b64a"/></svg></div>
-    <div class="kicker">誕生日占い</div>
-    <h1>生まれた日が、あなたの核。</h1>
-    <p class="sub">生まれた「日」が性格の核＝妖怪、「月」がその色づけ＝修飾語。<br>月と日を入れるだけで、372通りからあなたの妖怪タイプが出ます。</p>
+    <div class="kicker">妖怪占い</div>
+    <h1>妖怪占い</h1>
+    <p class="sub">〜あなたは一体、何の妖怪？〜</p>
   </header>
   <div class="panel">
     <div class="inputs">
@@ -125,7 +125,7 @@ document.getElementById('go').addEventListener('click', () => {
     '月の色と日の核が重なって生まれるのが、「' + typeName + '」というタイプです。';
   chips(document.getElementById('dayChips'), dd.traits);
   chips(document.getElementById('monthChips'), mm.traits, 'm');
-  const text = m + '月' + d + '日生まれの私は「' + typeName + '」でした。あなたは何タイプ？ #誕生日占い';
+  const text = m + '月' + d + '日生まれの私は「' + typeName + '」でした。あなたは何タイプ？ #妖怪占い';
   document.getElementById('share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(location.href);
   const r = document.getElementById('result'); r.style.display = 'block';
   r.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
