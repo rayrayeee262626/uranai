@@ -1,7 +1,36 @@
 import json, pathlib
+from html import escape as hesc
 BASE = pathlib.Path('/home/hatch/workspace')
 src = json.load(open(BASE / 'uranai-project/traits-v1.json'))
 names = json.load(open(BASE / 'uranai-project/type-names.json'))
+
+# ---- affiliate slots (収益化の受け皿) ----
+# affiliate.json の services に有効なURLがある場合のみセクションを表示する。
+try:
+    aff_cfg = json.load(open(BASE / 'uranai-site/affiliate.json'))
+except Exception:
+    aff_cfg = {}
+aff_services = [s for s in aff_cfg.get('services', [])
+                if isinstance(s, dict) and str(s.get('url', '')).strip().startswith('http')]
+
+def build_aff_block():
+    if not aff_services:
+        return ''
+    btns = ''
+    for s in aff_services:
+        name = hesc(str(s.get('name', '')), quote=True)
+        label = hesc(str(s.get('label', '')), quote=True)
+        url = hesc(str(s.get('url', '')).strip(), quote=True)
+        lab = f'<span class="aff-label">{label}</span>' if label else ''
+        btns += f'<a class="aff-btn" href="{url}" target="_blank" rel="nofollow sponsored noopener">{name}{lab}</a>'
+    return ('<div class="sec aff-sec">'
+            '<div class="sec-label">さらに占いたい方はこちら</div>'
+            '<p class="aff-intro">妖怪占いはここまで。もっと深く知りたい方は、プロの占い師に聞くこともできます。</p>'
+            + btns +
+            '<p class="aff-note">※このセクションは広告（アフィリエイトリンク）を含みます</p>'
+            '</div>')
+
+AFF = build_aff_block()
 days_raw, months_raw = src['days'], src['months']
 
 def clean(t):
@@ -24,6 +53,15 @@ html = r'''<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>妖怪占い｜あなたは一体、何の妖怪？</title>
 <meta name="description" content="生まれた月と日を入れるだけ、372通りの妖怪タイプからあなたの正体が出ます。あなたは一体、何の妖怪？">
+<meta property="og:title" content="妖怪占い｜あなたは一体、何の妖怪？">
+<meta property="og:description" content="生まれた月と日を入れるだけ、372通りの妖怪タイプからあなたの正体が出ます。あなたは一体、何の妖怪？">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rayrayeee262626.github.io/uranai/">
+<meta property="og:image" content="https://rayrayeee262626.github.io/uranai/img/day15.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="妖怪占い｜あなたは一体、何の妖怪？">
+<meta name="twitter:description" content="生まれた月と日を入れるだけ、372通りの妖怪タイプからあなたの正体が出ます。あなたは一体、何の妖怪？">
+<meta name="twitter:image" content="https://rayrayeee262626.github.io/uranai/img/day15.webp">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; color: #efeafd; line-height: 1.7; min-height: 100vh;
@@ -65,6 +103,25 @@ html = r'''<!DOCTYPE html>
   footer { margin-top: 32px; font-size: 12px; color: #8f83b3; text-align: center; }
   .lucky-name { font-size: 20px; font-weight: 700; color: #ffd977; }
   .lucky-reason { font-size: 14px; color: #cfc4ee; }
+  .aff-sec { margin-top: 22px; border-top: 1px solid rgba(217,182,74,.3); padding-top: 18px; }
+  .aff-intro { font-size: 14px; color: #c9bfe8; margin-bottom: 12px; }
+  .aff-btn { display: block; text-align: center; margin-bottom: 10px; padding: 13px; background: linear-gradient(180deg, #ecd27a, #c39a2e); color: #241a04; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 15.5px; box-shadow: 0 4px 14px rgba(217,182,74,.3); }
+  .aff-label { display: block; font-size: 12.5px; font-weight: 600; opacity: .75; margin-top: 2px; }
+  .aff-note { font-size: 11.5px; color: #8f83b3; margin-top: 4px; }
+  .daily-sec { margin-top: 22px; border-top: 1px solid rgba(217,182,74,.3); padding-top: 18px; }
+  .daily-date { text-align: center; font-size: 13px; color: #c9bfe8; }
+  .daily-fortune { font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 46px; font-weight: 700; text-align: center; color: #ffd977; letter-spacing: .18em; margin: 2px 0 6px; text-shadow: 0 0 22px rgba(217,182,74,.45); }
+  .daily-word { font-size: 14.5px; color: #efeafd; text-align: center; margin-bottom: 10px; }
+  .star-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 8px 0; border-top: 1px dashed rgba(170,140,255,.25); }
+  .star-label { font-size: 13px; letter-spacing: .12em; color: #d9b64a; width: 52px; flex: none; }
+  .stars { color: #ffd977; font-size: 16px; letter-spacing: .08em; flex: none; }
+  .star-comment { font-size: 13.5px; color: #cfc4ee; flex: 1; min-width: 170px; }
+  .daily-sub { margin-top: 15px; }
+  .action-text { font-size: 16.5px; font-weight: 600; color: #f0dfa0; }
+  .guardian { display: flex; gap: 14px; align-items: center; }
+  .guardian img { width: 84px; height: auto; border-radius: 10px; border: 1px solid rgba(217,182,74,.5); flex: none; box-shadow: 0 4px 14px rgba(0,0,0,.45); }
+  .guardian-name { font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 22px; font-weight: 700; color: #ffd977; }
+  .guardian-note { font-size: 13px; color: #cfc4ee; }
 </style>
 </head>
 <body>
@@ -103,6 +160,31 @@ html = r'''<!DOCTYPE html>
         <div class="lucky-name" id="luckyName"></div>
         <div class="lucky-reason" id="luckyReason"></div>
       </div>
+      <div class="sec daily-sec">
+        <div class="sec-label">今日の運勢</div>
+        <div class="daily-date" id="dailyDate"></div>
+        <div class="daily-fortune" id="dailyFortune"></div>
+        <p class="daily-word" id="dailyWord"></p>
+        <div class="star-row"><span class="star-label">恋愛運</span><span class="stars" id="loveStars"></span><span class="star-comment" id="loveComment"></span></div>
+        <div class="star-row"><span class="star-label">仕事運</span><span class="stars" id="workStars"></span><span class="star-comment" id="workComment"></span></div>
+        <div class="star-row"><span class="star-label">金運</span><span class="stars" id="moneyStars"></span><span class="star-comment" id="moneyComment"></span></div>
+        <div class="daily-sub">
+          <div class="sec-label">今日のラッキーアクション</div>
+          <div class="action-text" id="luckyAction"></div>
+        </div>
+        <div class="daily-sub">
+          <div class="sec-label">今日の守り妖怪</div>
+          <div class="guardian">
+            <img id="guardianImg" src="" alt="">
+            <div>
+              <div class="guardian-name" id="guardianName"></div>
+              <div class="guardian-note">今日一日、そっと見守ってくれる妖怪です。</div>
+            </div>
+          </div>
+        </div>
+        <a class="share" id="dailyShare" href="#" target="_blank" rel="noopener">今日の運勢をXにポストする</a>
+      </div>
+      __AFF__
       <a class="share" id="share" href="#" target="_blank" rel="noopener">Xに結果をポストする</a>
     </div>
   </div>
@@ -110,6 +192,85 @@ html = r'''<!DOCTYPE html>
 </div>
 <script>
 const DATA = __DATA__;
+const FORTUNES = ['大吉','大吉','中吉','中吉','中吉','小吉','小吉','吉','吉','末吉'];
+const STAR_TABLE = [3,4,4,5,3,4,5,2,4,5];
+const DAILY_WORDS = [
+  'ゆっくり深呼吸して始めるのが吉。焦らなくても、物事はちゃんと進んでいく日です。',
+  '小さな親切が、思わぬ形で返ってくるかも。笑顔を少し多めに過ごしてみて。',
+  '気になっていたことに手をつけるなら今日。最初の一歩が軽い日です。',
+  '人との何気ない会話の中に、ヒントが隠れていそう。よく聞くのがコツ。',
+  '無理に頑張るより、整える日。身の回りを整えると、気持ちも整います。',
+  '好きなものに触れる時間が運を呼びます。寄り道も悪くない日。',
+  '言いかけた言葉は、今日は一度飲み込むと吉。穏やかさが味方します。',
+  '新しいことを1つだけ試すと、流れが変わるかも。小さな挑戦の日。',
+  '誰かの役に立つ場面がありそう。頼まれたら笑顔で引き受けてみて。',
+  '午前中の直感が冴える日。大事な判断は、早めの時間がおすすめです。',
+  '懐かしい人や場所に縁があるかも。思い出がそっと力をくれる日です。',
+  '頑張りすぎには注意。休むことも、今日の大事な仕事です。',
+  '言葉にして伝えることで、誤解がほどける日。素直さが鍵になります。',
+  '偶然の出会いや発見がありそう。いつもと違う道を選んでみて。',
+  '今日蒔いた小さな種が、後で大きく育つかも。丁寧に過ごしたい日です。'
+];
+const LOVE_COMMENTS = [
+  '素直な一言が距離を縮めてくれそう。照れずに伝えてみて。',
+  '相手の話を最後まで聞くことが、今日のモテ行動かも。',
+  '懐かしい人との再会や連絡に、ちょっとしたときめきの予感。',
+  '無理に盛り上げなくて大丈夫。穏やかな時間が心地いい日。',
+  '好きな人とは共通の話題で盛り上がれそう。趣味の話が吉。',
+  '少しだけおしゃれを意識すると、視線を集めるかも。',
+  '不安な気持ちは深呼吸でリセット。信じる心が運を呼びます。',
+  'さりげない気遣いが相手の心に残る日。小さな親切をどうぞ。',
+  '今日は聞き役に回ると好印象。相手のペースを大切に。',
+  '自分磨きに時間を使うと、魅力が増して見えるかも。'
+];
+const WORK_COMMENTS = [
+  '段取りを先に決めると、驚くほどスムーズに進む日。',
+  '確認をひとつ増やすだけで、うっかりを防げるかも。丁寧さが吉。',
+  '頼まれごとは早めに返すと、信頼が積み上がる日です。',
+  'アイデアが浮かびやすい日。メモに残すのを忘れずに。',
+  '苦手な作業は午前中に片付けると、午後が楽になります。',
+  '周りへの声かけが、場の空気を良くしてくれそう。',
+  '焦って結論を出さず、一晩置く判断が正解かも。',
+  '小さな改善の積み重ねが、評価につながる日。コツコツと。',
+  '新しい道具ややり方を試すと、効率が上がる予感。',
+  '感謝を言葉にすると、仕事運がぐっと上向くかも。'
+];
+const MONEY_COMMENTS = [
+  '衝動買いは一呼吸おいてから。本当に欲しいものだけを。',
+  '小さな節約が気持ちを整えてくれる日。お財布の整理も吉。',
+  '思いがけないところで、ささやかな得があるかも。',
+  'お金より時間への投資が実りやすい日。学びに使うのもおすすめ。',
+  '買い物の前にリストを作ると、無駄遣いを防げそうです。',
+  '誰かへの小さな贈り物が、巡り巡って福を呼ぶかも。',
+  'セールや特典は要チェック。ただし、必要なものだけ。',
+  '財布の中を整えると、金運の流れも整うと言われます。',
+  '今日は大きな買い物より情報収集の日。比較検討が吉。',
+  '感謝してお金を使うと、気持ちよく循環しそうな日。'
+];
+const LUCKY_ACTIONS = [
+  '朝、窓を開けて深呼吸する',
+  '机の上を5分だけ片付ける',
+  '温かい飲み物をゆっくり飲む',
+  '誰かに「ありがとう」と言う',
+  'いつもと違う道を歩いてみる',
+  '好きな音楽を1曲じっくり聴く',
+  'メモに今日の目標を1つ書く',
+  '靴を磨く・揃える',
+  '緑のある場所に立ち寄る',
+  'スマホを置いて空を眺める',
+  '読みかけの本を1ページ読む',
+  '部屋の空気を入れ替える',
+  'お気に入りの服や小物を身につける',
+  '早めにお風呂に入って温まる',
+  '寝る前に、今日良かったことを1つ思い出す'
+];
+function mixHash(n) {
+  let x = n >>> 0;
+  x = Math.imul(x ^ (x >>> 16), 0x45d9f3b);
+  x = Math.imul(x ^ (x >>> 16), 0x45d9f3b);
+  return (x ^ (x >>> 16)) >>> 0;
+}
+function pick(seed, salt, len) { return mixHash(seed + salt * 7919) % len; }
 const mSel = document.getElementById('month'), dSel = document.getElementById('day');
 for (let m = 1; m <= 12; m++) mSel.add(new Option(m, m));
 function fillDays() {
@@ -119,6 +280,13 @@ function fillDays() {
   dSel.value = Math.min(cur, max);
 }
 mSel.addEventListener('change', fillDays); fillDays();
+try {
+  const saved = JSON.parse(localStorage.getItem('yokai-birthday') || 'null');
+  if (saved && +saved.m >= 1 && +saved.m <= 12) {
+    mSel.value = saved.m; fillDays();
+    if (+saved.d >= 1 && +saved.d <= dSel.options.length) dSel.value = saved.d;
+  }
+} catch (e) {}
 function chips(el, s, cls) {
   el.innerHTML = '';
   s.split('・').forEach(w => { const c = document.createElement('span'); c.className = 'chip' + (cls ? ' ' + cls : ''); c.textContent = w; el.appendChild(c); });
@@ -142,6 +310,30 @@ document.getElementById('go').addEventListener('click', () => {
   chips(document.getElementById('jobChips'), dd.jobs.join('・'), 'm');
   document.getElementById('luckyName').textContent = dd.lucky_item;
   document.getElementById('luckyReason').textContent = dd.lucky_reason;
+  try { localStorage.setItem('yokai-birthday', JSON.stringify({ m: +m, d: +d })); } catch (e) {}
+  const now = new Date();
+  const ymd = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+  const seed = ymd * 31 + (+m) * 100 + (+d);
+  const fortune = FORTUNES[pick(seed, 1, FORTUNES.length)];
+  document.getElementById('dailyDate').textContent = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日の運勢';
+  document.getElementById('dailyFortune').textContent = fortune;
+  document.getElementById('dailyWord').textContent = DAILY_WORDS[pick(seed, 2, DAILY_WORDS.length)];
+  const starStr = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+  document.getElementById('loveStars').textContent = starStr(STAR_TABLE[pick(seed, 3, STAR_TABLE.length)]);
+  document.getElementById('workStars').textContent = starStr(STAR_TABLE[pick(seed, 4, STAR_TABLE.length)]);
+  document.getElementById('moneyStars').textContent = starStr(STAR_TABLE[pick(seed, 5, STAR_TABLE.length)]);
+  document.getElementById('loveComment').textContent = LOVE_COMMENTS[pick(seed, 6, LOVE_COMMENTS.length)];
+  document.getElementById('workComment').textContent = WORK_COMMENTS[pick(seed, 7, WORK_COMMENTS.length)];
+  document.getElementById('moneyComment').textContent = MONEY_COMMENTS[pick(seed, 8, MONEY_COMMENTS.length)];
+  document.getElementById('luckyAction').textContent = LUCKY_ACTIONS[pick(seed, 9, LUCKY_ACTIONS.length)];
+  const gDay = pick(seed, 10, 31) + 1;
+  const gName = DATA.days[gDay].yokai;
+  const gImg = document.getElementById('guardianImg');
+  gImg.src = 'img/day' + String(gDay).padStart(2, '0') + '.webp';
+  gImg.alt = gName + 'のイラスト';
+  document.getElementById('guardianName').textContent = gName;
+  const dText = '今日の私は『' + typeName + '』で運勢は' + fortune + 'でした。守り妖怪は' + gName + '。 #妖怪占い';
+  document.getElementById('dailyShare').href = 'https://x.com/intent/post?text=' + encodeURIComponent(dText) + '&url=' + encodeURIComponent('https://rayrayeee262626.github.io/uranai/r/' + m + '-' + d + '.html');
   const text = m + '月' + d + '日生まれの私は「' + typeName + '」でした。あなたは何タイプ？ #妖怪占い';
   document.getElementById('share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent('https://rayrayeee262626.github.io/uranai/r/' + m + '-' + d + '.html');
   const r = document.getElementById('result'); r.style.display = 'block';
@@ -151,7 +343,7 @@ document.getElementById('go').addEventListener('click', () => {
 </body>
 </html>
 '''
-out = html.replace('__DATA__', json.dumps(data, ensure_ascii=False))
+out = html.replace('__DATA__', json.dumps(data, ensure_ascii=False)).replace('__AFF__', AFF)
 path = BASE / 'uranai-site/index.html'
 path.write_text(out, encoding='utf-8')
 print('written', path, len(out))
@@ -193,6 +385,11 @@ page_tpl = """<!DOCTYPE html>
   .chips span {{ display: inline-block; border: 1px solid rgba(217,182,74,.55); border-radius: 999px; padding: 3px 12px; margin: 0 6px 6px 0; font-size: 14px; }}
   .lucky-name {{ font-size: 20px; font-weight: 700; color: #ffd977; }}
   .lucky-reason {{ font-size: 14px; color: #cfc4ee; }}
+  .aff-sec {{ margin-top: 22px; border-top: 1px solid rgba(217,182,74,.3); padding-top: 16px; }}
+  .aff-intro {{ font-size: 14px; color: #cfc4ee; margin-bottom: 12px; }}
+  .aff-btn {{ display: block; text-align: center; margin-bottom: 10px; padding: 13px; background: linear-gradient(180deg, #ecd27a, #c39a2e); color: #241a04; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 15.5px; }}
+  .aff-label {{ display: block; font-size: 12.5px; font-weight: 600; opacity: .75; margin-top: 2px; }}
+  .aff-note {{ font-size: 11.5px; color: #8d81b8; margin-top: 4px; }}
   .cta {{ display: block; margin: 28px 0 10px; background: #efeafd; color: #241243; font-weight: 700; text-decoration: none; padding: 15px; border-radius: 12px; font-size: 16.5px; }}
   footer {{ color: #8d81b8; font-size: 12px; margin-top: 26px; }}
 </style>
@@ -206,6 +403,7 @@ page_tpl = """<!DOCTYPE html>
   <p class="reading">{reading}</p>
   <div class="sec"><div class="sec-label">向いている職業</div><div class="chips">{job_chips}</div></div>
   <div class="sec"><div class="sec-label">ラッキーアイテム</div><div class="lucky-name">{li}</div><div class="lucky-reason">{lr}</div></div>
+  {aff}
   <a class="cta" href="../index.html">あなたも占う</a>
   <footer>© らりるれろ</footer>
 </div>
@@ -230,7 +428,7 @@ for mk, mm in data['months'].items():
                                url=BASE_URL + f"r/{m}-{d}.html",
                                img_abs=BASE_URL + f"img/day{dk.zfill(2)}.webp",
                                dz=dk.zfill(2), yokai=dd['yokai'],
-                               reading=reading, job_chips=job_chips)
+                               reading=reading, job_chips=job_chips, aff=AFF)
         (rdir / f"{m}-{d}.html").write_text(page, encoding='utf-8')
         count += 1
 print('result pages:', count)
