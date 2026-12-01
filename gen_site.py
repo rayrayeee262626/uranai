@@ -1,23 +1,26 @@
 import json, pathlib
-src = json.load(open('/home/hatch/workspace/uranai-project/traits-v1.json'))
-days, months = src['days'], src['months']
-for k in ('31',):
-    print('DAY', k, days[k]['status'], days[k]['traits'])
-for k in ('9','12'):
-    print('MONTH', k, months[k]['status'], months[k]['traits'])
+BASE = pathlib.Path('/home/hatch/workspace')
+src = json.load(open(BASE / 'uranai-project/traits-v1.json'))
+names = json.load(open(BASE / 'uranai-project/type-names.json'))
+days_raw, months_raw = src['days'], src['months']
+
 def clean(t):
     t = t.replace('（データ不足）', '').replace('（暫定）', '').replace('（弱い）', '').replace('の兆しのみ', '')
     return t.strip('・') or 'バランス感覚'
-data = {'days': {k: clean(v['traits']) for k, v in days.items()},
-        'months': {k: clean(v['traits']) for k, v in months.items()}}
-print('M9:', data['months']['9'], '| M12:', data['months']['12'], '| D31:', data['days']['31'])
+
+data = {
+  'days': {k: {'traits': clean(v['traits']), 'yokai': names['days_yokai'][k]} for k, v in days_raw.items()},
+  'months': {k: {'traits': clean(v['traits']), 'modifier': names['months_modifier'][k]} for k, v in months_raw.items()},
+}
+assert len(data['days']) == 31 and len(data['months']) == 12
+
 html = r'''<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>誕生日占い｜生まれた「日」と「月」でわかる、あなたの核</title>
-<meta name="description" content="生まれた日が性格の核、生まれた月がその色づけ。複数の誕生日占いの傾向を集計して作った、372通りの独自占い。月と日を入れるだけ。">
+<title>誕生日占い｜生まれた「日」と「月」でわかる、あなたの妖怪タイプ</title>
+<meta name="description" content="生まれた日が性格の核＝妖怪、生まれた月がその色づけ＝修飾語。複数の誕生日占いの傾向を集計して作った、372通りの独自占い。月と日を入れるだけ。">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; color: #efeafd; line-height: 1.7; min-height: 100vh;
@@ -46,13 +49,15 @@ html = r'''<!DOCTYPE html>
   button.go { display: block; width: 100%; margin-top: 20px; padding: 15px; font-size: 18px; font-weight: 700; letter-spacing: .2em; color: #241a04; background: linear-gradient(180deg, #ecd27a, #c39a2e); border: none; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 18px rgba(217,182,74,.35); }
   button.go:active { opacity: .85; }
   #result { display: none; margin-top: 24px; border-top: 1px solid rgba(217,182,74,.3); padding-top: 20px; }
-  .r-title { font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 23px; color: #f6f1ff; text-align: center; margin-bottom: 14px; }
+  .r-lead { text-align: center; font-size: 15px; color: #c9bfe8; }
+  .type-name { font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 37px; font-weight: 700; text-align: center; color: #ecd27a; letter-spacing: .06em; margin: 6px 0 18px; text-shadow: 0 0 26px rgba(217,182,74,.4); }
+  .yokai-img { display: block; width: 100%; max-width: 430px; margin: 0 auto; border-radius: 14px; border: 1px solid rgba(217,182,74,.5); box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+  .reading { font-size: 15.5px; margin-top: 18px; color: #efeafd; }
   .sec { margin-top: 16px; }
   .sec-label { font-size: 12px; letter-spacing: .18em; color: #d9b64a; margin-bottom: 7px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip { background: rgba(150,110,255,.16); border: 1px solid rgba(170,140,255,.5); color: #e6dcff; border-radius: 999px; padding: 4px 12px; font-size: 14px; font-weight: 600; }
   .chip.m { background: rgba(217,182,74,.12); border-color: rgba(217,182,74,.55); color: #f0dfa0; }
-  .sec p { font-size: 15px; margin-top: 9px; color: #ded4f5; }
   .share { display: block; text-align: center; margin-top: 22px; padding: 12px; background: #f6f1ff; color: #150a2c; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 15px; }
   footer { margin-top: 32px; font-size: 12px; color: #8f83b3; text-align: center; }
 </style>
@@ -63,7 +68,7 @@ html = r'''<!DOCTYPE html>
     <div class="moon"><svg width="44" height="44" viewBox="0 0 24 24" fill="none"><path d="M20.6 14.5A8.8 8.8 0 1 1 9.5 3.4a7.2 7.2 0 1 0 11.1 11.1Z" fill="#d9b64a"/></svg></div>
     <div class="kicker">誕生日占い</div>
     <h1>生まれた日が、あなたの核。</h1>
-    <p class="sub">生まれた「日」が性格の核、「月」がその色づけ。<br>月と日を入れるだけで、372通りからあなたのタイプが出ます。</p>
+    <p class="sub">生まれた「日」が性格の核＝妖怪、「月」がその色づけ＝修飾語。<br>月と日を入れるだけで、372通りからあなたの妖怪タイプが出ます。</p>
   </header>
   <div class="panel">
     <div class="inputs">
@@ -72,18 +77,19 @@ html = r'''<!DOCTYPE html>
     </div>
     <button class="go" id="go">占う</button>
     <div id="result">
-      <div class="r-title" id="rTitle"></div>
+      <div class="r-lead" id="rLead"></div>
+      <div class="type-name" id="typeName"></div>
+      <img class="yokai-img" id="yokaiImg" src="" alt="">
+      <p class="reading" id="reading"></p>
       <div class="sec">
         <div class="sec-label">あなたの核（生まれた日）</div>
         <div class="chips" id="dayChips"></div>
-        <p id="dayText"></p>
       </div>
       <div class="sec">
         <div class="sec-label">色づけ（生まれた月）</div>
         <div class="chips" id="monthChips"></div>
-        <p id="monthText"></p>
       </div>
-      <a class="share" id="share" href="#" target="_blank" rel="noopener">結果をXでシェア</a>
+      <a class="share" id="share" href="#" target="_blank" rel="noopener">Xに結果をポストする</a>
     </div>
   </div>
   <footer>この占いは、複数の誕生日占いの記述傾向を統計的に集計し、独自に組み立てたものです。<br>© らりるれろ</footer>
@@ -105,13 +111,21 @@ function chips(el, s, cls) {
 }
 document.getElementById('go').addEventListener('click', () => {
   const m = mSel.value, d = dSel.value;
-  const dt = DATA.days[d], mt = DATA.months[m];
-  document.getElementById('rTitle').textContent = m + '月' + d + '日生まれのあなた';
-  chips(document.getElementById('dayChips'), dt);
-  document.getElementById('dayText').textContent = 'あなたの核は「' + dt.replace(/・/g, '、') + '」。これは生まれた日で決まる、変わりにくい部分です。';
-  chips(document.getElementById('monthChips'), mt, 'm');
-  document.getElementById('monthText').textContent = m + '月生まれの色づけとして「' + mt.replace(/・/g, '、') + '」が加わります。';
-  const text = m + '月' + d + '日生まれの私の核は「' + dt + '」でした。 #誕生日占い';
+  const dd = DATA.days[d], mm = DATA.months[m];
+  const typeName = mm.modifier + dd.yokai;
+  document.getElementById('rLead').textContent = m + '月' + d + '日生まれのあなたは…';
+  document.getElementById('typeName').textContent = typeName;
+  const img = document.getElementById('yokaiImg');
+  img.src = 'img/day' + String(d).padStart(2, '0') + '.webp';
+  img.alt = dd.yokai + 'のイラスト';
+  const mtJ = mm.traits.replace(/・/g, '、'), dtJ = dd.traits.replace(/・/g, '、');
+  document.getElementById('reading').textContent =
+    m + '月生まれの色づけは、' + mtJ + '。表ににじむ雰囲気や人との関わり方は、この月の色で決まります。' +
+    'そして核にあるのは、' + dtJ + '。生まれた日で決まる、変わりにくいあなたの本質です。' +
+    '月の色と日の核が重なって生まれるのが、「' + typeName + '」というタイプです。';
+  chips(document.getElementById('dayChips'), dd.traits);
+  chips(document.getElementById('monthChips'), mm.traits, 'm');
+  const text = m + '月' + d + '日生まれの私は「' + typeName + '」でした。あなたは何タイプ？ #誕生日占い';
   document.getElementById('share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(location.href);
   const r = document.getElementById('result'); r.style.display = 'block';
   r.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -121,5 +135,6 @@ document.getElementById('go').addEventListener('click', () => {
 </html>
 '''
 out = html.replace('__DATA__', json.dumps(data, ensure_ascii=False))
-pathlib.Path('/home/hatch/workspace/uranai-site/index.html').write_text(out, encoding='utf-8')
-print('written', len(out))
+path = BASE / 'uranai-site/index.html'
+path.write_text(out, encoding='utf-8')
+print('written', path, len(out))
