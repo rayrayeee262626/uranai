@@ -124,7 +124,7 @@ document.getElementById('go').addEventListener('click', () => {
   document.getElementById('luckyName').textContent = dd.lucky_item;
   document.getElementById('luckyReason').textContent = dd.lucky_reason;
   const text = m + '月' + d + '日生まれの私は「' + typeName + '」でした。あなたは何タイプ？ #妖怪占い';
-  document.getElementById('share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(location.href);
+  document.getElementById('share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent('https://rayrayeee262626.github.io/uranai/r/' + m + '-' + d + '.html');
   const r = document.getElementById('result'); r.style.display = 'block';
   r.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 });
