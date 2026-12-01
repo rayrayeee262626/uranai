@@ -20,33 +20,47 @@ html = r'''<!DOCTYPE html>
 <meta name="description" content="生まれた日が性格の核、生まれた月がその色づけ。複数の誕生日占いの傾向を集計して作った、372通りの独自占い。月と日を入れるだけ。">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; background: #f7f3ea; color: #26221a; line-height: 1.7; }
-  .wrap { max-width: 560px; margin: 0 auto; padding: 32px 18px 56px; }
-  header { text-align: center; margin-bottom: 28px; }
-  .kicker { font-size: 12px; letter-spacing: .25em; color: #8a6d2f; margin-bottom: 8px; }
-  h1 { font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 30px; font-weight: 700; color: #1d2a4a; }
-  .sub { margin-top: 10px; font-size: 14px; color: #5c5546; }
-  .panel { background: #fff; border: 1px solid #e3dac6; border-radius: 14px; padding: 22px 18px; box-shadow: 0 2px 10px rgba(60,50,20,.06); }
+  body { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; color: #efeafd; line-height: 1.7; min-height: 100vh;
+    background:
+      radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,.9) 50%, transparent 51%),
+      radial-gradient(1px 1px at 78% 8%, rgba(255,255,255,.7) 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 88% 34%, rgba(255,255,255,.8) 50%, transparent 51%),
+      radial-gradient(1px 1px at 30% 6%, rgba(255,255,255,.6) 50%, transparent 51%),
+      radial-gradient(1.4px 1.4px at 55% 14%, rgba(255,255,255,.75) 50%, transparent 51%),
+      radial-gradient(1px 1px at 6% 46%, rgba(255,255,255,.55) 50%, transparent 51%),
+      radial-gradient(1px 1px at 94% 62%, rgba(255,255,255,.5) 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 68% 44%, rgba(255,255,255,.45) 50%, transparent 51%),
+      radial-gradient(700px 420px at 50% -80px, rgba(150,110,255,.28), transparent 70%),
+      linear-gradient(180deg, #1b0f38 0%, #150a2c 55%, #0f0620 100%);
+    background-color: #0f0620; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 40px 18px 56px; }
+  header { text-align: center; margin-bottom: 30px; }
+  .moon { margin-bottom: 10px; }
+  .kicker { font-size: 12px; letter-spacing: .35em; color: #d9b64a; margin-bottom: 10px; }
+  h1 { font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 31px; font-weight: 700; color: #f6f1ff; text-shadow: 0 0 24px rgba(160,120,255,.45); }
+  .sub { margin-top: 12px; font-size: 14px; color: #c9bfe8; }
+  .panel { background: rgba(38,22,78,.72); border: 1px solid rgba(217,182,74,.45); border-radius: 16px; padding: 24px 18px; box-shadow: 0 10px 40px rgba(0,0,0,.45), inset 0 0 60px rgba(120,80,220,.08); }
   .inputs { display: flex; gap: 10px; justify-content: center; align-items: center; }
-  select { font-size: 20px; padding: 10px 8px; border: 1.5px solid #c9bfa5; border-radius: 10px; background: #fffdf7; color: #26221a; }
-  .unit { font-size: 15px; color: #5c5546; }
-  button.go { display: block; width: 100%; margin-top: 18px; padding: 14px; font-size: 18px; font-weight: 700; color: #fff; background: #1d2a4a; border: none; border-radius: 10px; cursor: pointer; }
+  select { font-size: 20px; padding: 10px 8px; border: 1.5px solid rgba(217,182,74,.55); border-radius: 10px; background: #1d113f; color: #f6f1ff; }
+  .unit { font-size: 15px; color: #c9bfe8; }
+  button.go { display: block; width: 100%; margin-top: 20px; padding: 15px; font-size: 18px; font-weight: 700; letter-spacing: .2em; color: #241a04; background: linear-gradient(180deg, #ecd27a, #c39a2e); border: none; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 18px rgba(217,182,74,.35); }
   button.go:active { opacity: .85; }
-  #result { display: none; margin-top: 22px; }
-  .r-title { font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 22px; color: #1d2a4a; text-align: center; margin-bottom: 14px; }
-  .sec { margin-top: 14px; }
-  .sec-label { font-size: 12px; letter-spacing: .15em; color: #8a6d2f; margin-bottom: 6px; }
+  #result { display: none; margin-top: 24px; border-top: 1px solid rgba(217,182,74,.3); padding-top: 20px; }
+  .r-title { font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 23px; color: #f6f1ff; text-align: center; margin-bottom: 14px; }
+  .sec { margin-top: 16px; }
+  .sec-label { font-size: 12px; letter-spacing: .18em; color: #d9b64a; margin-bottom: 7px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { background: #eef0f6; color: #1d2a4a; border-radius: 999px; padding: 4px 12px; font-size: 14px; font-weight: 600; }
-  .chip.m { background: #f6efe0; color: #7a5c14; }
-  .sec p { font-size: 15px; margin-top: 8px; }
-  .share { display: block; text-align: center; margin-top: 20px; padding: 12px; background: #000; color: #fff; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 15px; }
-  footer { margin-top: 30px; font-size: 12px; color: #8b8474; text-align: center; }
+  .chip { background: rgba(150,110,255,.16); border: 1px solid rgba(170,140,255,.5); color: #e6dcff; border-radius: 999px; padding: 4px 12px; font-size: 14px; font-weight: 600; }
+  .chip.m { background: rgba(217,182,74,.12); border-color: rgba(217,182,74,.55); color: #f0dfa0; }
+  .sec p { font-size: 15px; margin-top: 9px; color: #ded4f5; }
+  .share { display: block; text-align: center; margin-top: 22px; padding: 12px; background: #f6f1ff; color: #150a2c; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 15px; }
+  footer { margin-top: 32px; font-size: 12px; color: #8f83b3; text-align: center; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
+    <div class="moon"><svg width="44" height="44" viewBox="0 0 24 24" fill="none"><path d="M20.6 14.5A8.8 8.8 0 1 1 9.5 3.4a7.2 7.2 0 1 0 11.1 11.1Z" fill="#d9b64a"/></svg></div>
     <div class="kicker">誕生日占い</div>
     <h1>生まれた日が、あなたの核。</h1>
     <p class="sub">生まれた「日」が性格の核、「月」がその色づけ。<br>月と日を入れるだけで、372通りからあなたのタイプが出ます。</p>
