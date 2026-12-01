@@ -9,7 +9,10 @@ def clean(t):
     return t.strip('・') or 'バランス感覚'
 
 data = {
-  'days': {k: {'traits': clean(v['traits']), 'yokai': names['days_yokai'][k]} for k, v in days_raw.items()},
+  'days': {k: {'traits': clean(v['traits']), 'yokai': names['days_yokai'][k],
+               'jobs': names['days_detail'][k]['jobs'],
+               'lucky_item': names['days_detail'][k]['lucky_item'],
+               'lucky_reason': names['days_detail'][k]['lucky_reason']} for k, v in days_raw.items()},
   'months': {k: {'traits': clean(v['traits']), 'modifier': names['months_modifier'][k]} for k, v in months_raw.items()},
 }
 assert len(data['days']) == 31 and len(data['months']) == 12
@@ -60,6 +63,8 @@ html = r'''<!DOCTYPE html>
   .chip.m { background: rgba(217,182,74,.12); border-color: rgba(217,182,74,.55); color: #f0dfa0; }
   .share { display: block; text-align: center; margin-top: 22px; padding: 12px; background: #f6f1ff; color: #150a2c; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 15px; }
   footer { margin-top: 32px; font-size: 12px; color: #8f83b3; text-align: center; }
+  .lucky-name { font-size: 20px; font-weight: 700; color: #ffd977; }
+  .lucky-reason { font-size: 14px; color: #cfc4ee; }
 </style>
 </head>
 <body>
@@ -88,6 +93,15 @@ html = r'''<!DOCTYPE html>
       <div class="sec">
         <div class="sec-label">色づけ（生まれた月）</div>
         <div class="chips" id="monthChips"></div>
+      </div>
+      <div class="sec">
+        <div class="sec-label">向いている職業</div>
+        <div class="chips" id="jobChips"></div>
+      </div>
+      <div class="sec">
+        <div class="sec-label">ラッキーアイテム</div>
+        <div class="lucky-name" id="luckyName"></div>
+        <div class="lucky-reason" id="luckyReason"></div>
       </div>
       <a class="share" id="share" href="#" target="_blank" rel="noopener">Xに結果をポストする</a>
     </div>
@@ -125,6 +139,9 @@ document.getElementById('go').addEventListener('click', () => {
     '月の色と日の核が重なって生まれるのが、「' + typeName + '」というタイプです。';
   chips(document.getElementById('dayChips'), dd.traits);
   chips(document.getElementById('monthChips'), mm.traits, 'm');
+  chips(document.getElementById('jobChips'), dd.jobs.join('・'), 'm');
+  document.getElementById('luckyName').textContent = dd.lucky_item;
+  document.getElementById('luckyReason').textContent = dd.lucky_reason;
   const text = m + '月' + d + '日生まれの私は「' + typeName + '」でした。あなたは何タイプ？ #妖怪占い';
   document.getElementById('share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(location.href);
   const r = document.getElementById('result'); r.style.display = 'block';
