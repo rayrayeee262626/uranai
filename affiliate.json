@@ -1,1 +1,9 @@
-{"services":[]}
+{
+  "services": [
+    {
+      "name": "電話占いヴェルニ",
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BIGB8+4HXZMY+2H0Q+O8RR5",
+      "label": "電話でプロの占い師に相談できます"
+    }
+  ]
+}
