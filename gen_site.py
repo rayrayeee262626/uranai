@@ -46,23 +46,7 @@ data = {
 }
 assert len(data['days']) == 31 and len(data['months']) == 12
 
-html = r'''<!DOCTYPE html>
-<html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>妖怪占い｜あなたは一体、何の妖怪？</title>
-<meta name="description" content="生まれた月と日を入れるだけ、372通りの妖怪タイプからあなたの正体が出ます。あなたは一体、何の妖怪？">
-<meta property="og:title" content="妖怪占い｜あなたは一体、何の妖怪？">
-<meta property="og:description" content="生まれた月と日を入れるだけ、372通りの妖怪タイプからあなたの正体が出ます。あなたは一体、何の妖怪？">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://rayrayeee262626.github.io/uranai/">
-<meta property="og:image" content="https://rayrayeee262626.github.io/uranai/img/day15.webp">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="妖怪占い｜あなたは一体、何の妖怪？">
-<meta name="twitter:description" content="生まれた月と日を入れるだけ、372通りの妖怪タイプからあなたの正体が出ます。あなたは一体、何の妖怪？">
-<meta name="twitter:image" content="https://rayrayeee262626.github.io/uranai/img/day15.webp">
-<style>
+CSS = r'''
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; color: #efeafd; line-height: 1.7; min-height: 100vh;
     background:
@@ -108,7 +92,6 @@ html = r'''<!DOCTYPE html>
   .aff-btn { display: block; text-align: center; margin-bottom: 10px; padding: 13px; background: linear-gradient(180deg, #ecd27a, #c39a2e); color: #241a04; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 15.5px; box-shadow: 0 4px 14px rgba(217,182,74,.3); }
   .aff-label { display: block; font-size: 12.5px; font-weight: 600; opacity: .75; margin-top: 2px; }
   .aff-note { font-size: 11.5px; color: #8f83b3; margin-top: 4px; }
-  .daily-sec { margin-top: 22px; border-top: 1px solid rgba(217,182,74,.3); padding-top: 18px; }
   .daily-date { text-align: center; font-size: 13px; color: #c9bfe8; }
   .daily-fortune { font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 46px; font-weight: 700; text-align: center; color: #ffd977; letter-spacing: .18em; margin: 2px 0 6px; text-shadow: 0 0 22px rgba(217,182,74,.45); }
   .daily-word { font-size: 14.5px; color: #efeafd; text-align: center; margin-bottom: 10px; }
@@ -118,75 +101,80 @@ html = r'''<!DOCTYPE html>
   .star-comment { font-size: 13.5px; color: #cfc4ee; flex: 1; min-width: 170px; }
   .daily-sub { margin-top: 15px; }
   .action-text { font-size: 16.5px; font-weight: 600; color: #f0dfa0; }
-  .guardian { display: flex; gap: 14px; align-items: center; }
-  .guardian img { width: 84px; height: auto; border-radius: 10px; border: 1px solid rgba(217,182,74,.5); flex: none; box-shadow: 0 4px 14px rgba(0,0,0,.45); }
-  .guardian-name { font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 22px; font-weight: 700; color: #ffd977; }
-  .guardian-note { font-size: 13px; color: #cfc4ee; }
-</style>
+  .guardian-main { text-align: center; }
+  .guardian-main .g-name { font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 32px; font-weight: 700; color: #ffd977; letter-spacing: .06em; margin: 4px 0 10px; text-shadow: 0 0 24px rgba(217,182,74,.4); }
+  .guardian-main img { display: block; width: 100%; max-width: 300px; margin: 0 auto; border-radius: 14px; border: 1px solid rgba(217,182,74,.5); box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+  .guardian-note { font-size: 13px; color: #cfc4ee; text-align: center; margin-top: 10px; }
+  .diag-banner { display: block; margin-top: 24px; border: 1px solid rgba(217,182,74,.55); border-radius: 14px; padding: 20px 16px; text-decoration: none; background: rgba(150,110,255,.10); text-align: center; box-shadow: inset 0 0 40px rgba(120,80,220,.10); }
+  .diag-banner .db-lead { display: block; font-size: 15.5px; font-weight: 600; color: #efeafd; }
+  .diag-banner .db-cta { display: block; margin-top: 6px; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 20px; font-weight: 700; color: #ffd977; letter-spacing: .08em; }
+  .back-link { display: inline-block; margin-bottom: 20px; color: #d9b64a; text-decoration: none; font-size: 14px; letter-spacing: .08em; }
+'''
+
+MOON_SVG = '<svg width="44" height="44" viewBox="0 0 24 24" fill="none"><path d="M20.6 14.5A8.8 8.8 0 1 1 9.5 3.4a7.2 7.2 0 1 0 11.1 11.1Z" fill="#d9b64a"/></svg>'
+
+# ================= index.html : 今日の運勢（メイン） =================
+index_html = r'''<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>妖怪占い｜今日の運勢と守り妖怪</title>
+<meta name="description" content="生まれた月と日を入れるだけ、今日の運勢と守り妖怪が分かります。毎日チェックできる妖怪占い。">
+<meta property="og:title" content="妖怪占い｜今日の運勢と守り妖怪">
+<meta property="og:description" content="生まれた月と日を入れるだけ、今日の運勢と守り妖怪が分かります。毎日チェックできる妖怪占い。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rayrayeee262626.github.io/uranai/">
+<meta property="og:image" content="https://rayrayeee262626.github.io/uranai/img/day15.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="妖怪占い｜今日の運勢と守り妖怪">
+<meta name="twitter:description" content="生まれた月と日を入れるだけ、今日の運勢と守り妖怪が分かります。毎日チェックできる妖怪占い。">
+<meta name="twitter:image" content="https://rayrayeee262626.github.io/uranai/img/day15.webp">
+<style>__CSS__</style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="moon"><svg width="44" height="44" viewBox="0 0 24 24" fill="none"><path d="M20.6 14.5A8.8 8.8 0 1 1 9.5 3.4a7.2 7.2 0 1 0 11.1 11.1Z" fill="#d9b64a"/></svg></div>
+    <div class="moon">__MOON__</div>
     <div class="kicker">妖怪占い</div>
     <h1>妖怪占い</h1>
-    <p class="sub">〜あなたは一体、何の妖怪？〜</p>
+    <p class="sub">〜今日の運勢と、あなたの守り妖怪〜</p>
   </header>
   <div class="panel">
     <div class="inputs">
       <select id="month"></select><span class="unit">月</span>
       <select id="day"></select><span class="unit">日</span>
     </div>
-    <button class="go" id="go">占う</button>
+    <button class="go" id="go">今日の運勢を占う</button>
     <div id="result">
-      <div class="r-lead" id="rLead"></div>
-      <div class="type-name" id="typeName"></div>
-      <img class="yokai-img" id="yokaiImg" src="" alt="">
-      <p class="reading" id="reading"></p>
+      <div class="daily-date" id="dailyDate"></div>
       <div class="sec">
-        <div class="sec-label">あなたの核（生まれた日）</div>
-        <div class="chips" id="dayChips"></div>
+        <div class="sec-label" style="text-align:center;">今日の守り妖怪</div>
+        <div class="guardian-main">
+          <div class="g-name" id="guardianName"></div>
+          <img id="guardianImg" src="" alt="">
+        </div>
+        <p class="guardian-note">今日一日、そっと見守ってくれる妖怪です。</p>
       </div>
       <div class="sec">
-        <div class="sec-label">色づけ（生まれた月）</div>
-        <div class="chips" id="monthChips"></div>
-      </div>
-      <div class="sec">
-        <div class="sec-label">向いている職業</div>
-        <div class="chips" id="jobChips"></div>
-      </div>
-      <div class="sec">
-        <div class="sec-label">ラッキーアイテム</div>
-        <div class="lucky-name" id="luckyName"></div>
-        <div class="lucky-reason" id="luckyReason"></div>
-      </div>
-      <div class="sec daily-sec">
-        <div class="sec-label">今日の運勢</div>
-        <div class="daily-date" id="dailyDate"></div>
+        <div class="sec-label" style="text-align:center;">総合運</div>
         <div class="daily-fortune" id="dailyFortune"></div>
         <p class="daily-word" id="dailyWord"></p>
-        <div class="star-row"><span class="star-label">恋愛運</span><span class="stars" id="loveStars"></span><span class="star-comment" id="loveComment"></span></div>
-        <div class="star-row"><span class="star-label">仕事運</span><span class="stars" id="workStars"></span><span class="star-comment" id="workComment"></span></div>
-        <div class="star-row"><span class="star-label">金運</span><span class="stars" id="moneyStars"></span><span class="star-comment" id="moneyComment"></span></div>
-        <div class="daily-sub">
-          <div class="sec-label">今日のラッキーアクション</div>
-          <div class="action-text" id="luckyAction"></div>
-        </div>
-        <div class="daily-sub">
-          <div class="sec-label">今日の守り妖怪</div>
-          <div class="guardian">
-            <img id="guardianImg" src="" alt="">
-            <div>
-              <div class="guardian-name" id="guardianName"></div>
-              <div class="guardian-note">今日一日、そっと見守ってくれる妖怪です。</div>
-            </div>
-          </div>
-        </div>
-        <a class="share" id="dailyShare" href="#" target="_blank" rel="noopener">今日の運勢をXにポストする</a>
       </div>
+      <div class="star-row"><span class="star-label">恋愛運</span><span class="stars" id="loveStars"></span><span class="star-comment" id="loveComment"></span></div>
+      <div class="star-row"><span class="star-label">仕事運</span><span class="stars" id="workStars"></span><span class="star-comment" id="workComment"></span></div>
+      <div class="star-row"><span class="star-label">金運</span><span class="stars" id="moneyStars"></span><span class="star-comment" id="moneyComment"></span></div>
+      <div class="daily-sub">
+        <div class="sec-label">今日のラッキーアクション</div>
+        <div class="action-text" id="luckyAction"></div>
+      </div>
+      <a class="share" id="dailyShare" href="#" target="_blank" rel="noopener">今日の運勢をXにポストする</a>
       __AFF__
-      <a class="share" id="share" href="#" target="_blank" rel="noopener">Xに結果をポストする</a>
     </div>
+    <a class="diag-banner" id="diagBanner" href="diagnosis.html">
+      <span class="db-lead" id="diagLead">生まれた月日で、あなたは何の妖怪？</span>
+      <span class="db-cta">→ 詳しく見る</span>
+    </a>
   </div>
   <footer>この占いは、複数の誕生日占いの記述傾向を統計的に集計し、独自に組み立てたものです。<br>© らりるれろ</footer>
 </div>
@@ -279,19 +267,136 @@ function fillDays() {
   for (let d = 1; d <= max; d++) dSel.add(new Option(d, d));
   dSel.value = Math.min(cur, max);
 }
-mSel.addEventListener('change', fillDays); fillDays();
+let birthdayKnown = false;
+function updateBanner() {
+  if (!birthdayKnown) return;
+  const m = mSel.value, d = dSel.value;
+  document.getElementById('diagLead').textContent = m + '月' + d + '日生まれのあなたは、何の妖怪？';
+  document.getElementById('diagBanner').href = 'diagnosis.html?m=' + m + '&d=' + d;
+}
+mSel.addEventListener('change', () => { fillDays(); updateBanner(); });
+fillDays();
 try {
   const saved = JSON.parse(localStorage.getItem('yokai-birthday') || 'null');
   if (saved && +saved.m >= 1 && +saved.m <= 12) {
     mSel.value = saved.m; fillDays();
     if (+saved.d >= 1 && +saved.d <= dSel.options.length) dSel.value = saved.d;
+    birthdayKnown = true; updateBanner();
   }
 } catch (e) {}
+dSel.addEventListener('change', updateBanner);
+document.getElementById('go').addEventListener('click', () => {
+  const m = mSel.value, d = dSel.value;
+  birthdayKnown = true; updateBanner();
+  try { localStorage.setItem('yokai-birthday', JSON.stringify({ m: +m, d: +d })); } catch (e) {}
+  const now = new Date();
+  const ymd = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+  const seed = ymd * 31 + (+m) * 100 + (+d);
+  const fortune = FORTUNES[pick(seed, 1, FORTUNES.length)];
+  document.getElementById('dailyDate').textContent = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日の運勢';
+  const gDay = pick(seed, 10, 31) + 1;
+  const gName = DATA.days[gDay].yokai;
+  const gImg = document.getElementById('guardianImg');
+  gImg.src = 'img/day' + String(gDay).padStart(2, '0') + '.webp';
+  gImg.alt = gName + 'のイラスト';
+  document.getElementById('guardianName').textContent = gName;
+  document.getElementById('dailyFortune').textContent = fortune;
+  document.getElementById('dailyWord').textContent = DAILY_WORDS[pick(seed, 2, DAILY_WORDS.length)];
+  const starStr = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+  document.getElementById('loveStars').textContent = starStr(STAR_TABLE[pick(seed, 3, STAR_TABLE.length)]);
+  document.getElementById('workStars').textContent = starStr(STAR_TABLE[pick(seed, 4, STAR_TABLE.length)]);
+  document.getElementById('moneyStars').textContent = starStr(STAR_TABLE[pick(seed, 5, STAR_TABLE.length)]);
+  document.getElementById('loveComment').textContent = LOVE_COMMENTS[pick(seed, 6, LOVE_COMMENTS.length)];
+  document.getElementById('workComment').textContent = WORK_COMMENTS[pick(seed, 7, WORK_COMMENTS.length)];
+  document.getElementById('moneyComment').textContent = MONEY_COMMENTS[pick(seed, 8, MONEY_COMMENTS.length)];
+  document.getElementById('luckyAction').textContent = LUCKY_ACTIONS[pick(seed, 9, LUCKY_ACTIONS.length)];
+  const dText = '今日の運勢は' + fortune + 'でした。守り妖怪は' + gName + '。 #妖怪占い';
+  document.getElementById('dailyShare').href = 'https://x.com/intent/post?text=' + encodeURIComponent(dText) + '&url=' + encodeURIComponent('https://rayrayeee262626.github.io/uranai/r/' + m + '-' + d + '.html');
+  const r = document.getElementById('result'); r.style.display = 'block';
+  r.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
+</script>
+</body>
+</html>
+'''
+
+# ================= diagnosis.html : 妖怪タイプ診断 =================
+diag_html = r'''<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>妖怪タイプ診断｜妖怪占い</title>
+<meta name="description" content="生まれた月と日を入れるだけ、372通りの妖怪タイプからあなたの正体が出ます。あなたは一体、何の妖怪？">
+<meta property="og:title" content="妖怪タイプ診断｜妖怪占い">
+<meta property="og:description" content="生まれた月と日を入れるだけ、372通りの妖怪タイプからあなたの正体が出ます。あなたは一体、何の妖怪？">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rayrayeee262626.github.io/uranai/diagnosis.html">
+<meta property="og:image" content="https://rayrayeee262626.github.io/uranai/img/day15.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="妖怪タイプ診断｜妖怪占い">
+<meta name="twitter:description" content="生まれた月と日を入れるだけ、372通りの妖怪タイプからあなたの正体が出ます。あなたは一体、何の妖怪？">
+<meta name="twitter:image" content="https://rayrayeee262626.github.io/uranai/img/day15.webp">
+<style>__CSS__</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back-link" href="index.html">← 今日の運勢へ戻る</a>
+  <header>
+    <div class="moon">__MOON__</div>
+    <div class="kicker">妖怪占い</div>
+    <h1>妖怪タイプ診断</h1>
+    <p class="sub">〜あなたは一体、何の妖怪？〜</p>
+  </header>
+  <div class="panel">
+    <div class="inputs">
+      <select id="month"></select><span class="unit">月</span>
+      <select id="day"></select><span class="unit">日</span>
+    </div>
+    <button class="go" id="go">診断する</button>
+    <div id="result">
+      <div class="r-lead" id="rLead"></div>
+      <div class="type-name" id="typeName"></div>
+      <img class="yokai-img" id="yokaiImg" src="" alt="">
+      <p class="reading" id="reading"></p>
+      <div class="sec">
+        <div class="sec-label">あなたの核（生まれた日）</div>
+        <div class="chips" id="dayChips"></div>
+      </div>
+      <div class="sec">
+        <div class="sec-label">色づけ（生まれた月）</div>
+        <div class="chips" id="monthChips"></div>
+      </div>
+      <div class="sec">
+        <div class="sec-label">向いている職業</div>
+        <div class="chips" id="jobChips"></div>
+      </div>
+      <div class="sec">
+        <div class="sec-label">ラッキーアイテム</div>
+        <div class="lucky-name" id="luckyName"></div>
+        <div class="lucky-reason" id="luckyReason"></div>
+      </div>
+      <a class="share" id="share" href="#" target="_blank" rel="noopener">Xに結果をポストする</a>
+    </div>
+  </div>
+  <footer>この占いは、複数の誕生日占いの記述傾向を統計的に集計し、独自に組み立てたものです。<br>© らりるれろ</footer>
+</div>
+<script>
+const DATA = __DATA__;
+const mSel = document.getElementById('month'), dSel = document.getElementById('day');
+for (let m = 1; m <= 12; m++) mSel.add(new Option(m, m));
+function fillDays() {
+  const m = +mSel.value, max = [31,29,31,30,31,30,31,31,30,31,30,31][m-1], cur = +dSel.value || 1;
+  dSel.innerHTML = '';
+  for (let d = 1; d <= max; d++) dSel.add(new Option(d, d));
+  dSel.value = Math.min(cur, max);
+}
+mSel.addEventListener('change', fillDays); fillDays();
 function chips(el, s, cls) {
   el.innerHTML = '';
   s.split('・').forEach(w => { const c = document.createElement('span'); c.className = 'chip' + (cls ? ' ' + cls : ''); c.textContent = w; el.appendChild(c); });
 }
-document.getElementById('go').addEventListener('click', () => {
+function diagnose() {
   const m = mSel.value, d = dSel.value;
   const dd = DATA.days[d], mm = DATA.months[m];
   const typeName = mm.modifier + dd.yokai;
@@ -311,42 +416,49 @@ document.getElementById('go').addEventListener('click', () => {
   document.getElementById('luckyName').textContent = dd.lucky_item;
   document.getElementById('luckyReason').textContent = dd.lucky_reason;
   try { localStorage.setItem('yokai-birthday', JSON.stringify({ m: +m, d: +d })); } catch (e) {}
-  const now = new Date();
-  const ymd = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
-  const seed = ymd * 31 + (+m) * 100 + (+d);
-  const fortune = FORTUNES[pick(seed, 1, FORTUNES.length)];
-  document.getElementById('dailyDate').textContent = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日の運勢';
-  document.getElementById('dailyFortune').textContent = fortune;
-  document.getElementById('dailyWord').textContent = DAILY_WORDS[pick(seed, 2, DAILY_WORDS.length)];
-  const starStr = n => '★'.repeat(n) + '☆'.repeat(5 - n);
-  document.getElementById('loveStars').textContent = starStr(STAR_TABLE[pick(seed, 3, STAR_TABLE.length)]);
-  document.getElementById('workStars').textContent = starStr(STAR_TABLE[pick(seed, 4, STAR_TABLE.length)]);
-  document.getElementById('moneyStars').textContent = starStr(STAR_TABLE[pick(seed, 5, STAR_TABLE.length)]);
-  document.getElementById('loveComment').textContent = LOVE_COMMENTS[pick(seed, 6, LOVE_COMMENTS.length)];
-  document.getElementById('workComment').textContent = WORK_COMMENTS[pick(seed, 7, WORK_COMMENTS.length)];
-  document.getElementById('moneyComment').textContent = MONEY_COMMENTS[pick(seed, 8, MONEY_COMMENTS.length)];
-  document.getElementById('luckyAction').textContent = LUCKY_ACTIONS[pick(seed, 9, LUCKY_ACTIONS.length)];
-  const gDay = pick(seed, 10, 31) + 1;
-  const gName = DATA.days[gDay].yokai;
-  const gImg = document.getElementById('guardianImg');
-  gImg.src = 'img/day' + String(gDay).padStart(2, '0') + '.webp';
-  gImg.alt = gName + 'のイラスト';
-  document.getElementById('guardianName').textContent = gName;
-  const dText = '今日の私は『' + typeName + '』で運勢は' + fortune + 'でした。守り妖怪は' + gName + '。 #妖怪占い';
-  document.getElementById('dailyShare').href = 'https://x.com/intent/post?text=' + encodeURIComponent(dText) + '&url=' + encodeURIComponent('https://rayrayeee262626.github.io/uranai/r/' + m + '-' + d + '.html');
   const text = m + '月' + d + '日生まれの私は「' + typeName + '」でした。あなたは何タイプ？ #妖怪占い';
   document.getElementById('share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent('https://rayrayeee262626.github.io/uranai/r/' + m + '-' + d + '.html');
   const r = document.getElementById('result'); r.style.display = 'block';
-  r.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+document.getElementById('go').addEventListener('click', () => {
+  diagnose();
+  document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 });
+(function initFromBirthday() {
+  let bm = null, bd = null;
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get('m')) { bm = +q.get('m'); bd = +q.get('d'); }
+  } catch (e) {}
+  if (!(bm >= 1 && bm <= 12)) {
+    try {
+      const saved = JSON.parse(localStorage.getItem('yokai-birthday') || 'null');
+      if (saved && +saved.m >= 1 && +saved.m <= 12) { bm = +saved.m; bd = +saved.d; }
+    } catch (e) {}
+  }
+  if (bm >= 1 && bm <= 12) {
+    mSel.value = bm; fillDays();
+    if (bd >= 1 && bd <= dSel.options.length) dSel.value = bd;
+    diagnose();
+  }
+})();
 </script>
 </body>
 </html>
 '''
-out = html.replace('__DATA__', json.dumps(data, ensure_ascii=False)).replace('__AFF__', AFF)
+
+data_json = json.dumps(data, ensure_ascii=False)
+out = (index_html.replace('__CSS__', CSS).replace('__MOON__', MOON_SVG)
+       .replace('__DATA__', data_json).replace('__AFF__', AFF))
 path = BASE / 'uranai-site/index.html'
 path.write_text(out, encoding='utf-8')
 print('written', path, len(out))
+
+diag_out = (diag_html.replace('__CSS__', CSS).replace('__MOON__', MOON_SVG)
+            .replace('__DATA__', data_json))
+dpath = BASE / 'uranai-site/diagnosis.html'
+dpath.write_text(diag_out, encoding='utf-8')
+print('written', dpath, len(diag_out))
 
 
 # ---- result pages for X cards (OGP) ----

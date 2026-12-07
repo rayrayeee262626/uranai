@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>妖怪タイプ診断｜妖怪占い</title>
+<meta name="description" content="生まれた月と日を入れるだけ、372通りの妖怪タイプからあなたの正体が出ます。あなたは一体、何の妖怪？">
+<meta property="og:title" content="妖怪タイプ診断｜妖怪占い">
+<meta property="og:description" content="生まれた月と日を入れるだけ、372通りの妖怪タイプからあなたの正体が出ます。あなたは一体、何の妖怪？">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rayrayeee262626.github.io/uranai/diagnosis.html">
+<meta property="og:image" content="https://rayrayeee262626.github.io/uranai/img/day15.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="妖怪タイプ診断｜妖怪占い">
+<meta name="twitter:description" content="生まれた月と日を入れるだけ、372通りの妖怪タイプからあなたの正体が出ます。あなたは一体、何の妖怪？">
+<meta name="twitter:image" content="https://rayrayeee262626.github.io/uranai/img/day15.webp">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; color: #efeafd; line-height: 1.7; min-height: 100vh;
+    background:
+      radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,.9) 50%, transparent 51%),
+      radial-gradient(1px 1px at 78% 8%, rgba(255,255,255,.7) 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 88% 34%, rgba(255,255,255,.8) 50%, transparent 51%),
+      radial-gradient(1px 1px at 30% 6%, rgba(255,255,255,.6) 50%, transparent 51%),
+      radial-gradient(1.4px 1.4px at 55% 14%, rgba(255,255,255,.75) 50%, transparent 51%),
+      radial-gradient(1px 1px at 6% 46%, rgba(255,255,255,.55) 50%, transparent 51%),
+      radial-gradient(1px 1px at 94% 62%, rgba(255,255,255,.5) 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 68% 44%, rgba(255,255,255,.45) 50%, transparent 51%),
+      radial-gradient(700px 420px at 50% -80px, rgba(150,110,255,.28), transparent 70%),
+      linear-gradient(180deg, #1b0f38 0%, #150a2c 55%, #0f0620 100%);
+    background-color: #0f0620; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 40px 18px 56px; }
+  header { text-align: center; margin-bottom: 30px; }
+  .moon { margin-bottom: 10px; }
+  .kicker { font-size: 12px; letter-spacing: .35em; color: #d9b64a; margin-bottom: 10px; }
+  h1 { font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 31px; font-weight: 700; color: #f6f1ff; text-shadow: 0 0 24px rgba(160,120,255,.45); }
+  .sub { margin-top: 12px; font-size: 14px; color: #c9bfe8; }
+  .panel { background: rgba(38,22,78,.72); border: 1px solid rgba(217,182,74,.45); border-radius: 16px; padding: 24px 18px; box-shadow: 0 10px 40px rgba(0,0,0,.45), inset 0 0 60px rgba(120,80,220,.08); }
+  .inputs { display: flex; gap: 10px; justify-content: center; align-items: center; }
+  select { font-size: 20px; padding: 10px 8px; border: 1.5px solid rgba(217,182,74,.55); border-radius: 10px; background: #1d113f; color: #f6f1ff; }
+  .unit { font-size: 15px; color: #c9bfe8; }
+  button.go { display: block; width: 100%; margin-top: 20px; padding: 15px; font-size: 18px; font-weight: 700; letter-spacing: .2em; color: #241a04; background: linear-gradient(180deg, #ecd27a, #c39a2e); border: none; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 18px rgba(217,182,74,.35); }
+  button.go:active { opacity: .85; }
+  #result { display: none; margin-top: 24px; border-top: 1px solid rgba(217,182,74,.3); padding-top: 20px; }
+  .r-lead { text-align: center; font-size: 15px; color: #c9bfe8; }
+  .type-name { font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 37px; font-weight: 700; text-align: center; color: #ecd27a; letter-spacing: .06em; margin: 6px 0 18px; text-shadow: 0 0 26px rgba(217,182,74,.4); }
+  .yokai-img { display: block; width: 100%; max-width: 430px; margin: 0 auto; border-radius: 14px; border: 1px solid rgba(217,182,74,.5); box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+  .reading { font-size: 15.5px; margin-top: 18px; color: #efeafd; }
+  .sec { margin-top: 16px; }
+  .sec-label { font-size: 12px; letter-spacing: .18em; color: #d9b64a; margin-bottom: 7px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: rgba(150,110,255,.16); border: 1px solid rgba(170,140,255,.5); color: #e6dcff; border-radius: 999px; padding: 4px 12px; font-size: 14px; font-weight: 600; }
+  .chip.m { background: rgba(217,182,74,.12); border-color: rgba(217,182,74,.55); color: #f0dfa0; }
+  .share { display: block; text-align: center; margin-top: 22px; padding: 12px; background: #f6f1ff; color: #150a2c; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 15px; }
+  footer { margin-top: 32px; font-size: 12px; color: #8f83b3; text-align: center; }
+  .lucky-name { font-size: 20px; font-weight: 700; color: #ffd977; }
+  .lucky-reason { font-size: 14px; color: #cfc4ee; }
+  .aff-sec { margin-top: 22px; border-top: 1px solid rgba(217,182,74,.3); padding-top: 18px; }
+  .aff-intro { font-size: 14px; color: #c9bfe8; margin-bottom: 12px; }
+  .aff-btn { display: block; text-align: center; margin-bottom: 10px; padding: 13px; background: linear-gradient(180deg, #ecd27a, #c39a2e); color: #241a04; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 15.5px; box-shadow: 0 4px 14px rgba(217,182,74,.3); }
+  .aff-label { display: block; font-size: 12.5px; font-weight: 600; opacity: .75; margin-top: 2px; }
+  .aff-note { font-size: 11.5px; color: #8f83b3; margin-top: 4px; }
+  .daily-date { text-align: center; font-size: 13px; color: #c9bfe8; }
+  .daily-fortune { font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 46px; font-weight: 700; text-align: center; color: #ffd977; letter-spacing: .18em; margin: 2px 0 6px; text-shadow: 0 0 22px rgba(217,182,74,.45); }
+  .daily-word { font-size: 14.5px; color: #efeafd; text-align: center; margin-bottom: 10px; }
+  .star-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 8px 0; border-top: 1px dashed rgba(170,140,255,.25); }
+  .star-label { font-size: 13px; letter-spacing: .12em; color: #d9b64a; width: 52px; flex: none; }
+  .stars { color: #ffd977; font-size: 16px; letter-spacing: .08em; flex: none; }
+  .star-comment { font-size: 13.5px; color: #cfc4ee; flex: 1; min-width: 170px; }
+  .daily-sub { margin-top: 15px; }
+  .action-text { font-size: 16.5px; font-weight: 600; color: #f0dfa0; }
+  .guardian-main { text-align: center; }
+  .guardian-main .g-name { font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 32px; font-weight: 700; color: #ffd977; letter-spacing: .06em; margin: 4px 0 10px; text-shadow: 0 0 24px rgba(217,182,74,.4); }
+  .guardian-main img { display: block; width: 100%; max-width: 300px; margin: 0 auto; border-radius: 14px; border: 1px solid rgba(217,182,74,.5); box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+  .guardian-note { font-size: 13px; color: #cfc4ee; text-align: center; margin-top: 10px; }
+  .diag-banner { display: block; margin-top: 24px; border: 1px solid rgba(217,182,74,.55); border-radius: 14px; padding: 20px 16px; text-decoration: none; background: rgba(150,110,255,.10); text-align: center; box-shadow: inset 0 0 40px rgba(120,80,220,.10); }
+  .diag-banner .db-lead { display: block; font-size: 15.5px; font-weight: 600; color: #efeafd; }
+  .diag-banner .db-cta { display: block; margin-top: 6px; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 20px; font-weight: 700; color: #ffd977; letter-spacing: .08em; }
+  .back-link { display: inline-block; margin-bottom: 20px; color: #d9b64a; text-decoration: none; font-size: 14px; letter-spacing: .08em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back-link" href="index.html">← 今日の運勢へ戻る</a>
+  <header>
+    <div class="moon"><svg width="44" height="44" viewBox="0 0 24 24" fill="none"><path d="M20.6 14.5A8.8 8.8 0 1 1 9.5 3.4a7.2 7.2 0 1 0 11.1 11.1Z" fill="#d9b64a"/></svg></div>
+    <div class="kicker">妖怪占い</div>
+    <h1>妖怪タイプ診断</h1>
+    <p class="sub">〜あなたは一体、何の妖怪？〜</p>
+  </header>
+  <div class="panel">
+    <div class="inputs">
+      <select id="month"></select><span class="unit">月</span>
+      <select id="day"></select><span class="unit">日</span>
+    </div>
+    <button class="go" id="go">診断する</button>
+    <div id="result">
+      <div class="r-lead" id="rLead"></div>
+      <div class="type-name" id="typeName"></div>
+      <img class="yokai-img" id="yokaiImg" src="" alt="">
+      <p class="reading" id="reading"></p>
+      <div class="sec">
+        <div class="sec-label">あなたの核（生まれた日）</div>
+        <div class="chips" id="dayChips"></div>
+      </div>
+      <div class="sec">
+        <div class="sec-label">色づけ（生まれた月）</div>
+        <div class="chips" id="monthChips"></div>
+      </div>
+      <div class="sec">
+        <div class="sec-label">向いている職業</div>
+        <div class="chips" id="jobChips"></div>
+      </div>
+      <div class="sec">
+        <div class="sec-label">ラッキーアイテム</div>
+        <div class="lucky-name" id="luckyName"></div>
+        <div class="lucky-reason" id="luckyReason"></div>
+      </div>
+      <a class="share" id="share" href="#" target="_blank" rel="noopener">Xに結果をポストする</a>
+    </div>
+  </div>
+  <footer>この占いは、複数の誕生日占いの記述傾向を統計的に集計し、独自に組み立てたものです。<br>© らりるれろ</footer>
+</div>
+<script>
+const DATA = {"days": {"1": {"traits": "先頭に立つ・開拓心・始める力", "yokai": "烏天狗", "jobs": ["登山ガイド", "映画プロデューサー", "新規事業プランナー"], "lucky_item": "黒い羽根のチャーム", "lucky_reason": "先を駆ける烏天狗の翼にあやかり、最初の一歩を軽くしてくれるかもしれません。"}, "2": {"traits": "橋渡し・調停・調整・空気を読む", "yokai": "ぬらりひょん", "jobs": ["結婚相談所の仲人", "通訳者", "司会者"], "lucky_item": "お気に入りの湯呑み", "lucky_reason": "夕暮れにふらりと現れてお茶を楽しむぬらりひょんのように、どんな場でもくつろげる余裕のお守りに。"}, "3": {"traits": "明るい・楽しい・笑顔・ユーモア", "yokai": "豆腐小僧", "jobs": ["お笑い芸人", "落語家", "テーマパークキャスト"], "lucky_item": "紅葉柄のハンカチ", "lucky_reason": "豆腐小僧が運ぶ豆腐には紅葉の印。行く先々で笑顔を運べるかもしれません。"}, "4": {"traits": "土台づくり・堅実・地道・継続・約束を守る", "yokai": "ぬりかべ", "jobs": ["建築士", "会計士", "左官職人"], "lucky_item": "珪藻土のコースター", "lucky_reason": "決して動かないぬりかべのように、暮らしの足元をしっかり支えてくれるかも。"}, "5": {"traits": "自由・変化・好奇心・冒険・適応", "yokai": "九尾の狐", "jobs": ["俳優", "海外特派員", "旅行ジャーナリスト"], "lucky_item": "狐面のキーホルダー", "lucky_reason": "姿を自在に変えて大陸を渡った九尾の狐にあやかり、変化を楽しむ力のお守りに。"}, "6": {"traits": "世話好き・面倒見・身近な人への配慮・美意識", "yokai": "姑獲鳥", "jobs": ["助産師", "看護師", "ベビーシッター"], "lucky_item": "ガーゼのハンカチ", "lucky_reason": "子を思う姑獲鳥のやさしさにちなみ、身近な人を包む気持ちを思い出させてくれるかも。"}, "7": {"traits": "探究・静けさ・知性", "yokai": "経凛々", "jobs": ["大学研究者", "図書館司書", "校閲者"], "lucky_item": "本の栞", "lucky_reason": "読み捨てられた経文が姿をとった経凛々にあやかり、静かな学びの時間のおともに。"}, "8": {"traits": "実力主義・対等・実り・大胆・経営感覚", "yokai": "座敷童子", "jobs": ["飲食店オーナー", "商店の店主", "不動産オーナー"], "lucky_item": "小判のチャーム", "lucky_reason": "座敷童子のいる家は栄えるといわれます。実りの運をそっと運んでくれるかもしれません。"}, "9": {"traits": "博愛・視野の広さ・全体を見る・包容", "yokai": "龍", "jobs": ["外交官", "気象予報士", "オーケストラ指揮者"], "lucky_item": "水晶の丸玉", "lucky_reason": "天から地上を見渡す龍の宝珠にちなみ、広い視野で物事を見つめる助けに。"}, "10": {"traits": "リーダー・先頭・負けず嫌い", "yokai": "河童", "jobs": ["力士", "競泳選手", "プロサッカー選手"], "lucky_item": "きゅうり", "lucky_reason": "相撲好きの河童の大好物。勝負どころで背中を押してくれるかも。"}, "11": {"traits": "直感・感性・鋭さ", "yokai": "覚", "jobs": ["臨床心理士", "占い師", "プロファイラー"], "lucky_item": "さるぼぼ", "lucky_reason": "飛騨・美濃の山に棲む覚にちなんだ郷土のお守り。人の気持ちに気づく感性をそっと支えてくれるかも。"}, "12": {"traits": "楽しい・企画・無邪気・愛嬌", "yokai": "化け狸", "jobs": ["イベントプランナー", "コピーライター", "結婚式プランナー"], "lucky_item": "信楽焼の狸の置物", "lucky_reason": "宴好きの化け狸にちなみ、楽しい企画が次々と浮かぶお守りに。"}, "13": {"traits": "粘り強さ・約束・技術・伝統", "yokai": "付喪神", "jobs": ["陶芸家", "時計修理職人", "刀鍛冶"], "lucky_item": "アンティーク調の鍵チャーム", "lucky_reason": "百年使われた道具に宿る付喪神。大切に使い続けるものが力を貸してくれるかもしれません。"}, "14": {"traits": "軽やか・適応・好奇心・変化に強い", "yokai": "一反木綿", "jobs": ["客室乗務員", "ダンサー", "ツアーコンダクター"], "lucky_item": "白い風呂敷", "lucky_reason": "風に乗って自在に舞う一反木綿のように、変化にも軽やかに乗れるように。"}, "15": {"traits": "温かさ・美的センス", "yokai": "骨女", "jobs": ["美容師", "フラワーデザイナー", "インテリアコーディネーター"], "lucky_item": "牡丹の花", "lucky_reason": "『牡丹灯籠』の骨女が手にする花。美しさへの気持ちをそっと後押ししてくれるかも。"}, "16": {"traits": "洞察・探究・深み・表面に惑わされない", "yokai": "見越し入道", "jobs": ["探偵", "調査報道記者", "公認会計士"], "lucky_item": "ルーペ", "lucky_reason": "見かけに惑わされず見抜くことが見越し入道を退散させる鍵。本質を見る目のお守りに。"}, "17": {"traits": "実現・達成・戦略・尊敬される", "yokai": "茨木童子", "jobs": ["弁護士", "経営コンサルタント", "将棋棋士"], "lucky_item": "鬼の角モチーフのアクセサリー", "lucky_reason": "失った腕を取り戻した茨木童子の策略と粘りにあやかって。"}, "18": {"traits": "博愛・知識・正義", "yokai": "件", "jobs": ["裁判官", "小学校教師", "新聞記者"], "lucky_item": "件の絵姿のお守り", "lucky_reason": "くだんの絵は昔から厄除けのお守りにされてきました。真実を見守る力に。"}, "19": {"traits": "自立・独立・勇気・逆境に強い", "yokai": "山姥", "jobs": ["山小屋管理人", "林業家", "農家"], "lucky_item": "熊鈴", "lucky_reason": "深山に一人で生きる山姥にあやかり、自分の足で歩く勇気のお守りに。"}, "20": {"traits": "協調・支え・希望・控えめ", "yokai": "小豆洗い", "jobs": ["秘書", "舞台スタッフ", "医療事務"], "lucky_item": "小豆入りのお守り袋", "lucky_reason": "川辺で小豆を洗う小豆洗いにちなみ、控えめな支えが実を結ぶように。"}, "21": {"traits": "明るい・人前に強い", "yokai": "一つ目小僧", "jobs": ["アナウンサー", "大道芸人", "パレードダンサー"], "lucky_item": "独楽（こま）", "lucky_reason": "人前にひょっこり現れる一つ目小僧のように、注目される場面でも物怖じしないお守りに。"}, "22": {"traits": "構想・設計・構築・形にする力", "yokai": "ダイダラボッチ", "jobs": ["建築家", "土木技術者", "都市プランナー"], "lucky_item": "山の小石", "lucky_reason": "山を作り湖を掘ったダイダラボッチにちなみ、大きな構想を形にする力のお守りに。"}, "23": {"traits": "軽やか・好奇心・旅行・適応・自然体", "yokai": "鎌鼬", "jobs": ["フォトグラファー", "長距離トラックドライバー", "アウトドアガイド"], "lucky_item": "かざぐるま", "lucky_reason": "つむじ風に乗る鎌鼬のように、身軽に動き回る力をくれるかも。"}, "24": {"traits": "温かさ・面倒見・細やかさ・気配り", "yokai": "子育て幽霊", "jobs": ["保育士", "訪問介護ヘルパー", "小児科看護師"], "lucky_item": "飴玉", "lucky_reason": "毎夜飴を買い続けた子育て幽霊の愛情にあやかり、大切な人を思う気持ちのお守りに。"}, "25": {"traits": "分析・観察・探究・集中・知性", "yokai": "天探女", "jobs": ["データアナリスト", "マーケティングリサーチャー", "古物鑑定士"], "lucky_item": "ひねた形の天然石", "lucky_reason": "人の心の裏を読む天探女。ひねた見方が新しい発見につながるかもしれません。"}, "26": {"traits": "実務・段取り・実行・交渉", "yokai": "絡新婦", "jobs": ["法人営業", "バイヤー", "プロジェクトマネージャー"], "lucky_item": "蜘蛛の巣モチーフのチャーム", "lucky_reason": "長い年月をかけて獲物を絡め取る絡新婦。段取りと粘りのお守りに。"}, "27": {"traits": "博愛・公平・共感・視野の広さ", "yokai": "閻魔大王", "jobs": ["スポーツ審判員", "人事マネージャー", "僧侶"], "lucky_item": "小さな鏡のお守り", "lucky_reason": "浄玻璃の鏡で全てを見通す閻魔大王にちなみ、公平な目を忘れないために。"}, "28": {"traits": "先頭・リーダー・起業心", "yokai": "酒呑童子", "jobs": ["起業家", "飲食店経営者", "興行プロデューサー"], "lucky_item": "ひょうたんのストラップ", "lucky_reason": "鬼たちを束ねた酒呑童子の瓢箪は昔から縁起物。人を集める力のお守りに。"}, "29": {"traits": "繊細・直感・感受性", "yokai": "夢貘", "jobs": ["小説家", "作曲家", "アロマセラピスト"], "lucky_item": "獏の絵の枕カバー", "lucky_reason": "悪夢を食べる獏の絵は昔から枕元に置かれてきました。繊細な心を休める助けに。"}, "30": {"traits": "明るい・楽しい・素直", "yokai": "ひょうすべ", "jobs": ["クラウン", "銭湯スタッフ", "水族館飼育員"], "lucky_item": "茄子", "lucky_reason": "茄子が大好物のひょうすべ。素直な笑顔を取り戻すお守りに。"}, "31": {"traits": "率直・謙虚・仕組み志向・清潔さ", "yokai": "垢嘗め", "jobs": ["清掃スタッフ", "システムエンジニア", "整理収納アドバイザー"], "lucky_item": "新しい白いタオル", "lucky_reason": "汚れた風呂場に現れる垢嘗めにちなみ、身の回りを清く整えるきっかけに。"}}, "months": {"1": {"traits": "始まりの月・静けさ・忍耐・真実志向", "modifier": "凛とした"}, "2": {"traits": "革新・理屈・ユニーク・器用", "modifier": "冴えた"}, "3": {"traits": "想像・柔らかさ・聡明・沈着", "modifier": "柔らかな"}, "4": {"traits": "競争心・負けず嫌い・勢い", "modifier": "燃える"}, "5": {"traits": "心地よさ・美しさ・ていねいさ", "modifier": "美しい"}, "6": {"traits": "予感・身近さ・穏やかさ", "modifier": "穏やかな"}, "7": {"traits": "おおらか・威厳・勝利志向", "modifier": "堂々たる"}, "8": {"traits": "誇り・希望・幸福・陽気", "modifier": "晴れやかな"}, "9": {"traits": "理性・気配り・上品さ", "modifier": "上品な"}, "10": {"traits": "公正・均衡・調整・バランス感覚", "modifier": "調和の"}, "11": {"traits": "粘り・核心を突く・深層・集中・執念", "modifier": "執念の"}, "12": {"traits": "締めくくり・細やかさ", "modifier": "細やかな"}}};
+const mSel = document.getElementById('month'), dSel = document.getElementById('day');
+for (let m = 1; m <= 12; m++) mSel.add(new Option(m, m));
+function fillDays() {
+  const m = +mSel.value, max = [31,29,31,30,31,30,31,31,30,31,30,31][m-1], cur = +dSel.value || 1;
+  dSel.innerHTML = '';
+  for (let d = 1; d <= max; d++) dSel.add(new Option(d, d));
+  dSel.value = Math.min(cur, max);
+}
+mSel.addEventListener('change', fillDays); fillDays();
+function chips(el, s, cls) {
+  el.innerHTML = '';
+  s.split('・').forEach(w => { const c = document.createElement('span'); c.className = 'chip' + (cls ? ' ' + cls : ''); c.textContent = w; el.appendChild(c); });
+}
+function diagnose() {
+  const m = mSel.value, d = dSel.value;
+  const dd = DATA.days[d], mm = DATA.months[m];
+  const typeName = mm.modifier + dd.yokai;
+  document.getElementById('rLead').textContent = m + '月' + d + '日生まれのあなたは…';
+  document.getElementById('typeName').textContent = typeName;
+  const img = document.getElementById('yokaiImg');
+  img.src = 'img/day' + String(d).padStart(2, '0') + '.webp';
+  img.alt = dd.yokai + 'のイラスト';
+  const mtJ = mm.traits.replace(/・/g, '、'), dtJ = dd.traits.replace(/・/g, '、');
+  document.getElementById('reading').textContent =
+    m + '月生まれの色づけは、' + mtJ + '。表ににじむ雰囲気や人との関わり方は、この月の色で決まります。' +
+    'そして核にあるのは、' + dtJ + '。生まれた日で決まる、変わりにくいあなたの本質です。' +
+    '月の色と日の核が重なって生まれるのが、「' + typeName + '」というタイプです。';
+  chips(document.getElementById('dayChips'), dd.traits);
+  chips(document.getElementById('monthChips'), mm.traits, 'm');
+  chips(document.getElementById('jobChips'), dd.jobs.join('・'), 'm');
+  document.getElementById('luckyName').textContent = dd.lucky_item;
+  document.getElementById('luckyReason').textContent = dd.lucky_reason;
+  try { localStorage.setItem('yokai-birthday', JSON.stringify({ m: +m, d: +d })); } catch (e) {}
+  const text = m + '月' + d + '日生まれの私は「' + typeName + '」でした。あなたは何タイプ？ #妖怪占い';
+  document.getElementById('share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent('https://rayrayeee262626.github.io/uranai/r/' + m + '-' + d + '.html');
+  const r = document.getElementById('result'); r.style.display = 'block';
+}
+document.getElementById('go').addEventListener('click', () => {
+  diagnose();
+  document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
+(function initFromBirthday() {
+  let bm = null, bd = null;
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get('m')) { bm = +q.get('m'); bd = +q.get('d'); }
+  } catch (e) {}
+  if (!(bm >= 1 && bm <= 12)) {
+    try {
+      const saved = JSON.parse(localStorage.getItem('yokai-birthday') || 'null');
+      if (saved && +saved.m >= 1 && +saved.m <= 12) { bm = +saved.m; bd = +saved.d; }
+    } catch (e) {}
+  }
+  if (bm >= 1 && bm <= 12) {
+    mSel.value = bm; fillDays();
+    if (bd >= 1 && bd <= dSel.options.length) dSel.value = bd;
+    diagnose();
+  }
+})();
+</script>
+</body>
+</html>
