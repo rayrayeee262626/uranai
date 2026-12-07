@@ -258,7 +258,7 @@ document.getElementById('go').addEventListener('click', () => {
   document.getElementById('moneyComment').textContent = MONEY_COMMENTS[pick(seed, 8, MONEY_COMMENTS.length)];
   document.getElementById('luckyAction').textContent = LUCKY_ACTIONS[pick(seed, 9, LUCKY_ACTIONS.length)];
   const dText = '今日の運勢は' + fortune + 'でした。守り妖怪は' + gName + '。 #妖怪占い';
-  document.getElementById('dailyShare').href = 'https://x.com/intent/post?text=' + encodeURIComponent(dText) + '&url=' + encodeURIComponent('https://rayrayeee262626.github.io/uranai/r/' + m + '-' + d + '.html');
+  document.getElementById('dailyShare').href = 'https://x.com/intent/post?text=' + encodeURIComponent(dText) + '&url=' + encodeURIComponent('https://rayrayeee262626.github.io/uranai/g/' + gDay + '.html');
   const r = document.getElementById('result'); r.style.display = 'block';
   r.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 });

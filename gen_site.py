@@ -311,7 +311,7 @@ document.getElementById('go').addEventListener('click', () => {
   document.getElementById('moneyComment').textContent = MONEY_COMMENTS[pick(seed, 8, MONEY_COMMENTS.length)];
   document.getElementById('luckyAction').textContent = LUCKY_ACTIONS[pick(seed, 9, LUCKY_ACTIONS.length)];
   const dText = '今日の運勢は' + fortune + 'でした。守り妖怪は' + gName + '。 #妖怪占い';
-  document.getElementById('dailyShare').href = 'https://x.com/intent/post?text=' + encodeURIComponent(dText) + '&url=' + encodeURIComponent('https://rayrayeee262626.github.io/uranai/r/' + m + '-' + d + '.html');
+  document.getElementById('dailyShare').href = 'https://x.com/intent/post?text=' + encodeURIComponent(dText) + '&url=' + encodeURIComponent('https://rayrayeee262626.github.io/uranai/g/' + gDay + '.html');
   const r = document.getElementById('result'); r.style.display = 'block';
   r.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 });
@@ -544,3 +544,137 @@ for mk, mm in data['months'].items():
         (rdir / f"{m}-{d}.html").write_text(page, encoding='utf-8')
         count += 1
 print('result pages:', count)
+
+# ---- guardian share cards (横長OGP画像) + g/ pages ----
+# 今日の運勢シェア用：守り妖怪31体の横長カード画像（1200x628）とOGPページを生成する。
+import random
+from PIL import Image, ImageDraw, ImageFont
+
+SERIF_TTC = '/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc'  # index 0 = JP
+def serif_font(size):
+    return ImageFont.truetype(SERIF_TTC, size, index=0)
+
+CARD_W, CARD_H = 1200, 628
+GOLD = (217, 182, 74)
+GOLD_LIGHT = (255, 217, 119)
+SUB_TEXT = (201, 191, 232)
+
+def _vgrad(w, h, top, bottom):
+    grad = Image.new('RGB', (1, h))
+    for y in range(h):
+        t = y / max(h - 1, 1)
+        grad.putpixel((0, y), tuple(round(top[i] + (bottom[i] - top[i]) * t) for i in range(3)))
+    return grad.resize((w, h))
+
+def _draw_spaced(draw, xy, text, font, fill, spacing=0):
+    x, y = xy
+    for ch in text:
+        draw.text((x, y), ch, font=font, fill=fill)
+        x += draw.textlength(ch, font=font) + spacing
+    return x - spacing
+
+def make_gcard(day_key, yokai_name):
+    img = _vgrad(CARD_W, CARD_H, (27, 15, 56), (15, 6, 32)).convert('RGB')
+    draw = ImageDraw.Draw(img, 'RGBA')
+    # 星空（サイトの夜空に寄せる）
+    rng = random.Random(20260115 + int(day_key))
+    for _ in range(70):
+        sx, sy = rng.uniform(0, CARD_W), rng.uniform(0, CARD_H)
+        r = rng.uniform(0.7, 1.8)
+        a = rng.randint(40, 130)
+        draw.ellipse([sx - r, sy - r, sx + r, sy + r], fill=(255, 255, 255, a))
+    # 金の細枠（二重）
+    draw.rectangle([22, 22, CARD_W - 23, CARD_H - 23], outline=GOLD, width=3)
+    draw.rectangle([32, 32, CARD_W - 33, CARD_H - 33], outline=GOLD + (110,), width=1)
+    # 右側：妖怪イラスト（高さに合わせて配置、角丸＋金枠）
+    src_img = Image.open(BASE / f'uranai-site/img/day{day_key.zfill(2)}.webp').convert('RGB')
+    ih = 500
+    iw = round(src_img.width * ih / src_img.height)
+    art = src_img.resize((iw, ih), Image.LANCZOS)
+    mask = Image.new('L', (iw, ih), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, iw - 1, ih - 1], radius=18, fill=255)
+    ax, ay = CARD_W - 84 - iw, (CARD_H - ih) // 2
+    img.paste(art, (ax, ay), mask)
+    draw = ImageDraw.Draw(img, 'RGBA')
+    draw.rounded_rectangle([ax, ay, ax + iw - 1, ay + ih - 1], radius=18, outline=GOLD, width=3)
+    # 左側テキスト
+    tx = 88
+    f_label = serif_font(42)
+    _draw_spaced(draw, (tx + 4, 148), '今日の守り妖怪', f_label, GOLD, spacing=10)
+    draw.line([tx + 4, 224, tx + 250, 224], fill=GOLD + (160,), width=2)
+    f_name = serif_font(140)
+    name = yokai_name
+    size = 140
+    while size > 56 and draw.textlength(name, font=f_name) > (ax - tx - 60):
+        size -= 6
+        f_name = serif_font(size)
+    draw.text((tx, 268), name, font=f_name, fill=GOLD_LIGHT)
+    f_foot = serif_font(32)
+    _draw_spaced(draw, (tx + 4, CARD_H - 118), '妖怪占い｜今日の運勢', f_foot, SUB_TEXT, spacing=4)
+    return img
+
+gcard_dir = BASE / 'uranai-site/img/gcard'
+os.makedirs(gcard_dir, exist_ok=True)
+gdir = BASE / 'uranai-site/g'
+os.makedirs(gdir, exist_ok=True)
+
+g_tpl = """<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今日の守り妖怪は「{yokai}」｜妖怪占い</title>
+<meta name="description" content="今日の守り妖怪は「{yokai}」。あなたの今日の運勢と守り妖怪は？ 毎日チェックできる妖怪占い。">
+<meta property="og:title" content="今日の守り妖怪は「{yokai}」｜妖怪占い">
+<meta property="og:description" content="今日の守り妖怪は「{yokai}」。あなたの今日の運勢と守り妖怪は？ 毎日チェックできる妖怪占い。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{card_abs}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="今日の守り妖怪は「{yokai}」｜妖怪占い">
+<meta name="twitter:description" content="今日の守り妖怪は「{yokai}」。あなたの今日の運勢と守り妖怪は？ 毎日チェックできる妖怪占い。">
+<meta name="twitter:image" content="{card_abs}">
+<style>
+  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+  body {{ font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; color: #efeafd; line-height: 1.7; min-height: 100vh; background: linear-gradient(180deg, #0f0620, #1b0f38); padding: 28px 16px 48px; }}
+  .wrap {{ max-width: 560px; margin: 0 auto; text-align: center; }}
+  .kicker {{ color: #d9b64a; letter-spacing: .35em; font-size: 12px; margin-bottom: 8px; }}
+  .lead {{ font-size: 15px; color: #cfc4ee; }}
+  .tn {{ font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 37px; font-weight: 700; color: #ffd977; margin: 6px 0 16px; }}
+  img.card {{ width: 100%; border-radius: 14px; border: 1px solid rgba(217,182,74,.5); }}
+  .aff-sec {{ margin-top: 22px; border-top: 1px solid rgba(217,182,74,.3); padding-top: 16px; text-align: left; }}
+  .aff-intro {{ font-size: 14px; color: #cfc4ee; margin-bottom: 12px; }}
+  .aff-btn {{ display: block; text-align: center; margin-bottom: 10px; padding: 13px; background: linear-gradient(180deg, #ecd27a, #c39a2e); color: #241a04; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 15.5px; }}
+  .aff-label {{ display: block; font-size: 12.5px; font-weight: 600; opacity: .75; margin-top: 2px; }}
+  .aff-note {{ font-size: 11.5px; color: #8d81b8; margin-top: 4px; }}
+  .cta {{ display: block; margin: 28px 0 10px; background: #efeafd; color: #241243; font-weight: 700; text-decoration: none; padding: 15px; border-radius: 12px; font-size: 16.5px; }}
+  footer {{ color: #8d81b8; font-size: 12px; margin-top: 26px; }}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">妖怪占い</div>
+  <div class="lead">今日の守り妖怪は…</div>
+  <div class="tn">{yokai}</div>
+  <img class="card" src="../img/gcard/day{dz}.jpg" alt="今日の守り妖怪「{yokai}」のカード">
+  {aff}
+  <a class="cta" href="../index.html">あなたの今日の運勢と守り妖怪を占う</a>
+  <footer>© らりるれろ</footer>
+</div>
+</body>
+</html>
+"""
+
+gcount = 0
+for dk in sorted(data['days'], key=lambda k: int(k)):
+    dd = data['days'][dk]
+    card = make_gcard(dk, dd['yokai'])
+    card.save(gcard_dir / f'day{dk.zfill(2)}.jpg', quality=88)
+    page = g_tpl.format(yokai=dd['yokai'], dz=dk.zfill(2),
+                        url=BASE_URL + f"g/{int(dk)}.html",
+                        card_abs=BASE_URL + f"img/gcard/day{dk.zfill(2)}.jpg",
+                        aff=AFF)
+    (gdir / f"{int(dk)}.html").write_text(page, encoding='utf-8')
+    gcount += 1
+print('guardian pages:', gcount)
+
